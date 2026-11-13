@@ -9,8 +9,17 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'nama',
+    'role',
+    'no_hp',
+    'email',
+    'password',
+    'wajib_ganti_password',
+])]
+
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,5 +37,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+        public function pesanans(): HasMany
+    {
+        return $this->hasMany(Pesanan::class);
+    }
+
+    public function transaksiStoks(): HasMany
+    {
+        return $this->hasMany(TransaksiStok::class);
     }
 }
