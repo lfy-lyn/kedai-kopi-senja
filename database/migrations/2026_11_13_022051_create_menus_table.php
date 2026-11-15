@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('menus', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('kategori_id')->constrained('kategoris')->nullOnDelete()->cascadeOnUpdate();
+            $table->foreignId('kategori_id')->nullable()->constrained('kategoris')->nullOnDelete()->cascadeOnUpdate();
             $table->string('nama_menu');
             $table->enum('ukuran', ['reguler', 'large'])->default('reguler');
             $table->decimal('harga_jual', 10, 2);

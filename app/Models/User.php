@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'nama',
+    'name',
     'role',
     'no_hp',
     'email',
