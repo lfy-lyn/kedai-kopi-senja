@@ -12,7 +12,7 @@
     @livewireStyles
 </head>
 
-<body class="flex h-screen overflow-hidden bg-gray-50 font-sans antialiased dark:bg-gray-900">
+<body class="flex h-screen overflow-hidden bg-gray-50 font-sans antialiased ">
 
     <div
         class="hidden md:flex h-screen w-64 shrink-0 flex-col justify-between border-e border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900">
@@ -26,7 +26,7 @@
             <ul class="mt-4 space-y-1">
 
                 <li>
-                    <a href="/pesanan" wire:navigate
+                    <a href="{{ route('kelola-bahan') }}" wire:navigate
                         class="block rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-900 dark:bg-gray-800 dark:text-white">
                         Kelola Bahan
                     </a>
@@ -70,13 +70,13 @@
         <div class="sticky inset-x-0 bottom-0 border-t border-gray-100 dark:border-gray-800">
             <div class="flex items-center gap-2 bg-white p-4 dark:bg-gray-900">
                 <img alt="Avatar"
-                    src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->nama ?? 'Kasir') }}&background=random"
+                    src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=random"
                     class="size-10 rounded-full object-cover" />
 
                 <div class="flex-1">
                     <p class="text-xs text-gray-900 dark:text-white">
-                        <strong class="block font-medium">{{ auth()->user()->nama ?? 'Nama Kasir' }}</strong>
-                        <span class="uppercase text-gray-500">{{ auth()->user()->role ?? 'KASIR' }}</span>
+                        <strong class="block font-medium">{{ auth()->user()->name}}</strong>
+                        <span class="uppercase text-gray-500">{{ auth()->user()->role }}</span>
                     </p>
                 </div>
 
