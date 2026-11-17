@@ -2,25 +2,45 @@
 
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Illuminate\Support\Facades\Auth;
 
 new #[Layout('layouts::guest')] class extends Component {
-    public string $no_hp = '';
 
+    public string $no_hp = '';
     public string $password = '';
 
     public function login()
     {
         $this->validate([
             'no_hp' => 'required|string|max:15',
-            'password' => 'required|string|min:8',
+            'password' => 'required|string',
         ]);
 
-        if (auth()->attempt(['no_hp' => $this->no_hp, 'password' => $this->password])) {
-            // Authentication passed...
-            return redirect()->route('dashboard');
-        } else {
-            $this->addError('no_hp', 'No HP atau password salah.');
+        if (
+            !Auth::attempt([
+                'no_hp' => $this->no_hp,
+                'password' => $this->password,
+            ])
+        ) {
+            $this->addError('no_hp', 'Nomor HP atau password salah.');
+            return;
         }
+
+        // Hanya Manajer dan Kasir yang boleh login melalui web.
+        if (!in_array(Auth::user()->role, ['manager', 'kasir'], true)) {
+            Auth::logout();
+
+            request()->session()->invalidate();
+            request()->session()->regenerateToken();
+
+            $this->addError('no_hp', 'Akun ini tidak memiliki akses ke aplikasi web.');
+            return;
+        }
+
+        // Mencegah session fixation setelah login.
+        request()->session()->regenerate();
+
+        return $this->redirect(route('dashboard'));
     }
 };
 ?>
@@ -64,12 +84,7 @@ new #[Layout('layouts::guest')] class extends Component {
                             class="w-full text-white bg-amber-600 hover:bg-amber-700 focus:ring-4 focus:outline-none focus:ring-amber-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-amber-600 dark:hover:bg-amber-700 dark:focus:ring-amber-800">
                             <span wire:loading.remove>Submit</span>
                             <span wire:loading>Memproses...</span>
-                            </button>
-                        <p class="text-sm font-light text-gray-500 dark:text-gray-400">
-                            Belum memiliki akun? <a href="{{ route('register') }}"
-                                class="font-medium text-amber-600 hover:underline dark:text-amber-500">Daftar
-                                disini</a>
-                        </p>
+                        </button>
                     </form>
                 </div>
             </div>

@@ -6,6 +6,9 @@ use Livewire\Component;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use Livewire\WithPagination;
+use App\Services\SupplierService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 new class extends Component {
     use WithPagination;
@@ -79,6 +82,61 @@ new class extends Component {
         $this->showform = true;
     }
 
+    public function syncHargaBahan(SupplierService $supplier)
+    {
+        try {
+            // 1. Ambil harga terbaru dari Supplier API
+            $response = $supplier->getHargaBahan();
+
+            $tanggalUpdate = $response['diperbarui'];
+            $dataHarga = $response['data'];
+
+            // 2. Pastikan seluruh data dari API valid sebelum mengubah database
+            $tanggalValid = \DateTime::createFromFormat('!Y-m-d', $tanggalUpdate);
+
+            if (!$tanggalValid || $tanggalValid->format('Y-m-d') !== $tanggalUpdate) {
+                throw new \RuntimeException('Tanggal pembaruan dari Supplier API tidak valid.');
+            }
+
+            foreach ($dataHarga as $item) {
+                if (!isset($item['kode'], $item['satuan_dasar'], $item['harga_per_satuan']) || !in_array($item['satuan_dasar'], ['g', 'ml', 'pcs'], true) || !is_numeric($item['harga_per_satuan']) || $item['harga_per_satuan'] < 0) {
+                    throw new \RuntimeException('Data harga dari Supplier API tidak valid.');
+                }
+            }
+
+            // 3. Perbarui harga bahan yang kode dan satuannya cocok
+            $jumlahUpdate = 0;
+            $jumlahDilewati = 0;
+
+            DB::transaction(function () use ($dataHarga, $tanggalUpdate, &$jumlahUpdate, &$jumlahDilewati) {
+                foreach ($dataHarga as $item) {
+                    $bahan = Bahan::where('kode_bahan', $item['kode'])->lockForUpdate()->first();
+
+                    if (!$bahan || $bahan->satuan_dasar !== $item['satuan_dasar']) {
+                        $jumlahDilewati++;
+                        continue;
+                    }
+
+                    $bahan->update([
+                        'harga_bahan' => $item['harga_per_satuan'],
+                        'tggl_update_harga' => $tanggalUpdate,
+                    ]);
+
+                    $jumlahUpdate++;
+                }
+            });
+
+            session()->flash('message', "Sinkronisasi berhasil. {$jumlahUpdate} harga diperbarui, {$jumlahDilewati} data dilewati.");
+        } catch (\Throwable $e) {
+            Log::error('Sinkronisasi harga bahan gagal.', [
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+            ]);
+
+            session()->flash('error', 'Sinkronisasi gagal. Harga lama tetap digunakan.');
+        }
+    }
+
     // Total Bahan
     #[Computed]
     public function totalBahan()
@@ -114,10 +172,32 @@ new class extends Component {
 };
 ?>
 
-<div class="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+<div class="relative mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
 
     {{-- Header --}}
     <div class="flex flex-col gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+
+        {{-- Flash Messages --}}
+        @if (session()->has('message'))
+            <div wire:key="msg-{{ microtime(true) }}" x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)" x-show="show"
+                x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-300"
+                x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2"
+                class="absolute top-4 left-1/2 z-50 w-max max-w-[90%] -translate-x-1/2 rounded-lg border border-green-200 bg-green-50 px-5 py-3 text-sm text-green-700 shadow-md">
+                {{ session('message') }}
+            </div>
+        @endif
+
+        @if (session()->has('error'))
+            <div wire:key="err-{{ microtime(true) }}" x-data="{ show: true }" x-init="setTimeout(() => show = false, 4000)" x-show="show"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-300"
+                x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2"
+                class="absolute top-4 left-1/2 z-50 w-max max-w-[90%] -translate-x-1/2 rounded-lg border border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700 shadow-md">
+                {{ session('error') }}
+            </div>
+        @endif
 
         <div>
             <h2 class="text-lg font-semibold text-gray-900">
@@ -131,13 +211,21 @@ new class extends Component {
         <div class="flex flex-wrap gap-2">
 
             {{-- Sinkronisasi Harga --}}
-            <button type="button"
-                class="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-100">
+            <button type="button" wire:click="syncHargaBahan" wire:loading.attr="disabled" wire:target="syncHargaBahan"
+                class="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-100 disabled:opacity-50">
+
                 <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                         d="M16.5 8A6.5 6.5 0 0 0 5.2 4.2L3.5 6m0 0V2.5M3.5 6H7m-3.5 6A6.5 6.5 0 0 0 14.8 15.8l1.7-1.8m0 0v3.5m0-3.5H13" />
                 </svg>
-                Sinkronisasi Harga
+
+                <span wire:loading.remove wire:target="syncHargaBahan">
+                    Sinkronisasi Harga
+                </span>
+
+                <span wire:loading wire:target="syncHargaBahan">
+                    Sedang Sinkronisasi...
+                </span>
             </button>
 
             {{-- Tambah Bahan --}}
@@ -234,6 +322,7 @@ new class extends Component {
                     <th class="px-6 py-4 font-semibold">Stok</th>
                     <th class="px-6 py-4 font-semibold">Batas Minimum</th>
                     <th class="px-6 py-4 font-semibold">Harga</th>
+                    <th class="px-6 py-4 font-semibold">Tanggal Update Harga</th>
                     <th class="px-6 py-4 text-center font-semibold">Aksi</th>
                 </tr>
             </thead>
@@ -257,7 +346,8 @@ new class extends Component {
                             </span>
 
                             @if ($stokMenipis)
-                                <span class="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                                <span
+                                    class="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
                                     Menipis
                                 </span>
                             @endif
@@ -274,12 +364,20 @@ new class extends Component {
                             {{ number_format($bahan->stok, 2, ',', '.') }}
                         </td>
 
-                        <td class="whitespace-nowrap px-6 py-4">
+                        <td class="whitespace-nowrap px-6 py-4 text-center">
                             {{ number_format($bahan->batas_minimum, 2, ',', '.') }}
                         </td>
 
                         <td class="whitespace-nowrap px-6 py-4">
                             {{ $bahan->harga_bahan !== null ? 'Rp ' . number_format($bahan->harga_bahan, 0, ',', '.') : '-' }}
+                        </td>
+
+                        <td class="whitespace-nowrap px-6 py-4 text-center">
+                            @if ($bahan->harga_bahan !== null && $bahan->tggl_update_harga)
+                                {{ \Carbon\Carbon::parse($bahan->tggl_update_harga)->format('d/m/Y') }}
+                            @else
+                                -
+                            @endif
                         </td>
 
                         <td class="whitespace-nowrap px-6 py-4 text-center">
@@ -294,7 +392,7 @@ new class extends Component {
                 @empty
 
                     <tr>
-                        <td colspan="7" class="px-6 py-12 text-center">
+                        <td colspan="8" class="px-6 py-12 text-center">
                             <p class="font-medium text-gray-700">
                                 {{ $search ? 'Bahan tidak ditemukan' : 'Belum ada data bahan' }}
                             </p>

@@ -2,21 +2,17 @@
 
 use Livewire\Component;
 
-new class extends Component {
-    public function logout()
-    {
-        Auth::logout();
-
-        session()->invalidate();
-        session()->regenerateToken();
-
-        return $this->redirect(route('login'), navigate: true);
-    }
-};
+new class extends Component {};
 ?>
 
 <div>
-    <h1>Halo, {{ auth()->user()->name }}!</h1>
+    <h1>Selamat datang!</h1>
 
-    <button wire:click="logout">Logout</button>
+    <p>Nomor HP: {{ auth()->user()->no_hp }}</p>
+    <p>Role: {{ ucfirst(auth()->user()->role) }}</p>
+
+    <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit">Logout</button>
+    </form>
 </div>

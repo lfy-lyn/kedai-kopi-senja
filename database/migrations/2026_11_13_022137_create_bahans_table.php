@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('kode_bahan')->unique();
             $table->string('nama_bahan')->unique();
-            $table->enum('satuan_dasar', ['g', 'ml', 'pcs'])->default('g');
+            $table->enum('satuan_dasar', ['g', 'ml', 'pcs']);
             $table->decimal('stok', 10, 2);
             $table->decimal('batas_minimum', 10, 2)->default(0);
             $table->decimal('harga_bahan', 10, 2)->nullable();

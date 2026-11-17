@@ -34,5 +34,9 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'supplier' => [
+        'base_url' => env('SUPPLIER_API_URL'),
+        'api_key' => env('SUPPLIER_API_KEY'),
+    ],
 
 ];
