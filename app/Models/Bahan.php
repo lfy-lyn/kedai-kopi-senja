@@ -8,6 +8,7 @@ class Bahan extends Model
 {
     protected $fillable = [
         'nama_bahan',
+        'kode_bahan',
         'satuan_dasar',
         'stok',
         'batas_minimum',

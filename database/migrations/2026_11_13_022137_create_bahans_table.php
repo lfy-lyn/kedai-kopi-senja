@@ -13,12 +13,13 @@ return new class extends Migration
     {
         Schema::create('bahans', function (Blueprint $table) {
             $table->id();
+            $table->string('kode_bahan')->unique();
             $table->string('nama_bahan')->unique();
             $table->enum('satuan_dasar', ['g', 'ml', 'pcs'])->default('g');
             $table->decimal('stok', 10, 2);
             $table->decimal('batas_minimum', 10, 2)->default(0);
-            $table->decimal('harga_bahan', 10, 2);
-            $table->date('tggl_update_harga');
+            $table->decimal('harga_bahan', 10, 2)->nullable();
+            $table->date('tggl_update_harga')->default(now());
             $table->timestamps();
         });
     }

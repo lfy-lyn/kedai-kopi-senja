@@ -8,6 +8,7 @@ class Menu extends Model
 {
     protected $fillable = [
         'kategori_id',
+        'kode_menu',
         'nama_menu',
         'ukuran',
         'harga_jual',
@@ -28,5 +29,9 @@ class Menu extends Model
     {
         return $this->hasMany(PemakaianBahan::class);
     }
-    
+
+    public function reseps()
+    {
+        return $this->hasMany(Resep::class);
+    }
 }
