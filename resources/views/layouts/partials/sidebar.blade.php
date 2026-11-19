@@ -42,6 +42,9 @@
             ['judul' => null, 'item' => [
                 ['Dashboard', 'dashboard', null, 'home'],
             ]],
+            ['judul' => null, 'item' => [
+                ['Laporan', 'laporan', null, 'home'],
+            ]],
             ['judul' => 'Data Master', 'item' => [
                 ['Kelola Bahan', 'kelola-bahan', null, 'cube'],
                 ['Kelola Stok', 'kelola-stok', null, 'stack'],

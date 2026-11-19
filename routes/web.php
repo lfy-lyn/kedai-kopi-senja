@@ -51,6 +51,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:manager')
         ->prefix('manajer')
         ->group(function () {
+            Route::livewire('/laporan', 'pages::admin.laporan.index')
+                ->name('laporan');
             Route::livewire('/bahan', 'pages::admin.bahan.index')
                 ->name('kelola-bahan');
 
