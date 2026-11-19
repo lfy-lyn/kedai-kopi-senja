@@ -12,8 +12,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::livewire('/dashboard', 'pages::dashboard')
-    ->middleware('role:manager,kasir')
-    ->name('dashboard');
+        ->middleware('role:manager,kasir')
+        ->name('dashboard');
 
     Route::post('/logout', function (Request $request) {
         Auth::logout();
@@ -25,15 +25,27 @@ Route::middleware('auth')->group(function () {
     })->name('logout');
 
     Route::livewire('/account/change-password', 'pages::account.change-password')
-    ->middleware('role:manager,kasir')
-    ->name('account.change-password');
+        ->middleware('role:manager,kasir')
+        ->name('account.change-password');
 
     Route::livewire(
-    '/kasir/reset-password-pelanggan',
-    'pages::kasir.reset-password'
-)
-    ->middleware('role:kasir')
-    ->name('kasir.reset-password');
+        '/kasir/reset-password-pelanggan',
+        'pages::kasir.reset-password'
+    )
+        ->middleware('role:kasir')
+        ->name('kasir.reset-password');
+
+    Route::middleware('role:kasir')
+        ->prefix('kasir')
+        ->group(function () {
+            Route::livewire('/dashboard', 'pages::kasir.dashboard')->name('kasir-dashboard');
+            Route::livewire('/transaksi/buat', 'pages::kasir.transaksi.create')->name('kasir-buat-pesanan');
+            Route::livewire('/transaksi/riwayat', 'pages::kasir.transaksi.riwayat')->name('kasir-riwayat');
+            Route::livewire('/pesanan/{status}', 'pages::kasir.pesanan.index')
+                ->whereIn('status', ['baru', 'diproses', 'selesai'])
+                ->name('kasir-pesanan');
+            Route::livewire('/reset-password', 'pages::kasir.reset-password')->name('kasir-reset-password');
+        });
 
     // Khusus Manajer
     Route::middleware('role:manager')
