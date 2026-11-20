@@ -1,31 +1,21 @@
 import {
-    IonButton,
-    IonContent,
-    IonHeader,
-    IonInput,
-    IonPage,
-    IonText,
-    IonTitle,
-    IonToolbar,
-    useIonToast,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonPage,
+  IonText,
+  IonTitle,
+  IonToolbar,
+  useIonToast,
 } from '@ionic/react';
 import { useEffect, useState } from 'react';
 
 import { ApiError, request } from '../api/client';
-import {
-    ALAMAT_BAWAAN,
-    alamatSah,
-    ambilAlamat,
-    hapusAlamat,
-    rapikanAlamat,
-    simpanAlamat,
-} from '../storage/session';
+import { ALAMAT_BAWAAN, alamatSah, ambilAlamat, hapusAlamat, rapikanAlamat, simpanAlamat } from '../storage/session';
 
 type Hasil =
-  | { jenis: 'belum' }
-  | { jenis: 'memuat' }
-  | { jenis: 'terjangkau'; ms: number }
-  | { jenis: 'gagal'; pesan: string };
+  { jenis: 'belum' } | { jenis: 'memuat' } | { jenis: 'terjangkau'; ms: number } | { jenis: 'gagal'; pesan: string };
 
 const AlamatServer: React.FC = () => {
   const [alamat, setAlamat] = useState('');
@@ -111,8 +101,8 @@ const AlamatServer: React.FC = () => {
 
         <IonText color="medium">
           <p>
-            Alamat bawaan: {ALAMAT_BAWAAN === '' ? '(kosong)' : ALAMAT_BAWAAN}. Di emulator Android,
-            alamat komputer adalah http://10.0.2.2:8000.
+            Alamat bawaan: {ALAMAT_BAWAAN === '' ? '(kosong)' : ALAMAT_BAWAAN}. Di emulator Android, alamat komputer
+            adalah http://10.0.2.2:8000.
           </p>
         </IonText>
 
