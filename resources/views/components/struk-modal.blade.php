@@ -27,7 +27,6 @@
                     <dd class="text-right font-medium text-gray-900">{{ $pesanan->nomor_meja }}</dd>
                     <dt>Dibuat oleh</dt>
                     <dd class="text-right font-medium text-gray-900">
-                        {{ $pesanan->user->ISI_NAMA_KOLOM ?? '-' }}
                         <span class="text-gray-500">({{ ucfirst($pesanan->user->role ?? '-') }})</span>
                     </dd>
                     @if (($pesanan->user->role ?? null) === 'pelanggan')

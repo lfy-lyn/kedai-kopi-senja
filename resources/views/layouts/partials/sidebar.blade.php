@@ -2,7 +2,7 @@
     $user = auth()->user();
 
     // Tabtidak punya kolom nama, jadi tampilkan email (atau no HP bila email kosong)
-    $identitas = $user->email ?: $user->no_hp;
+    $identitas = $user->name;
     $inisial = strtoupper(substr($identitas ?? '?', 0, 1));
 
     // Ikon (path Heroicons outline, inline SVG). Tambah ikon baru cukup menambah satu baris.
@@ -54,7 +54,7 @@
         ],
     ];
 
-    // Buang item yang route-nya belum ada (supaya sidebar tidak error), lalu buang grup yang kosong.
+
     $grupMenu = collect($menuPerPeran[$user->role] ?? [])
         ->map(fn ($grup) => [
             'judul' => $grup['judul'],
@@ -62,8 +62,6 @@
         ])
         ->filter(fn ($grup) => $grup['item'] !== []);
 
-    // Ganti password ada di footer, bersama logout. Ganti nama route sesuai route Anda.
-    $routeGantiPassword = 'ganti-password';
 @endphp
 
 <aside class="flex h-screen w-64 shrink-0 flex-col border-r border-gray-200 bg-white">
@@ -129,15 +127,13 @@
                 <p class="text-xs capitalize text-gray-500">{{ $user->role }}</p>
             </div>
 
-            @if (Route::has($routeGantiPassword))
-                <a href="{{ route($routeGantiPassword) }}" wire:navigate title="Ganti Password"
+                <a href="{{ route('account.change-password') }}" wire:navigate title="Ganti Password"
                     class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-amber-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="1.7">
                         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $ikon['key'] }}" />
                     </svg>
                 </a>
-            @endif
 
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

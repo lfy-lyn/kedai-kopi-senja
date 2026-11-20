@@ -14,7 +14,7 @@
 
 <body class="flex h-screen overflow-hidden bg-gray-50 font-sans antialiased">
 
-    <x-partials.sidebar />
+    @include('layouts.partials.sidebar')
 
     <main class="flex-1 overflow-y-auto p-6 md:p-8">
         {{ $slot }}

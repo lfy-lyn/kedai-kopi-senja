@@ -14,6 +14,9 @@ new class extends Component {
     public $bahanId = '';
     public $takaran = '';
 
+    public string $searchBahan = '';
+    public bool $showBahanDropdown = false;
+
     public bool $showForm = false;
     public string $searchMenu = '';
 
@@ -48,7 +51,22 @@ new class extends Component {
     #[Computed]
     public function bahans()
     {
-        return Bahan::query()->orderBy('nama_bahan')->get();
+        return Bahan::query()
+            ->when($this->searchBahan, function ($query) {
+                $query->where('nama_bahan', 'like', '%' . $this->searchBahan . '%');
+            })
+            ->orderBy('nama_bahan')
+            ->limit(50)
+            ->get();
+    }
+
+    public function pilihBahan(int $id)
+    {
+        $bahan = Bahan::findOrFail($id);
+
+        $this->bahanId = (string) $bahan->id;
+        $this->searchBahan = '';
+        $this->showBahanDropdown = false;
     }
 
     public function updatedSelectedMenuId()
@@ -123,7 +141,7 @@ new class extends Component {
 
         session()->flash('message', $isUpdate ? 'Resep berhasil diperbarui.' : 'Bahan berhasil ditambahkan ke resep.');
     }
-    
+
     public function deleteResep(int $id)
     {
         $resep = Resep::query()->where('menu_id', $this->selectedMenuId)->findOrFail($id);
@@ -137,7 +155,8 @@ new class extends Component {
 
     public function resetForm()
     {
-        $this->reset(['resepId', 'bahanId', 'takaran', 'showForm']);
+        $this->reset(['resepId', 'bahanId', 'takaran', 'showForm', 'searchBahan', 'showBahanDropdown']);
+
         $this->resetValidation();
     }
 };
@@ -400,16 +419,71 @@ new class extends Component {
                             Pilih Bahan
                         </label>
 
-                        <select wire:model="bahanId"
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            <option value="">-- Pilih bahan --</option>
+                        <div class="relative" x-data @click.outside="$wire.set('showBahanDropdown', false)">
 
-                            @foreach ($this->bahans as $bahan)
-                                <option value="{{ $bahan->id }}">
-                                    {{ $bahan->nama_bahan }} ({{ $bahan->satuan_dasar }})
-                                </option>
-                            @endforeach
-                        </select>
+                            {{-- Tombol dropdown --}}
+                            <button type="button" wire:click="$toggle('showBahanDropdown')"
+                                class="flex w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-left text-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                <span class="{{ $bahanId ? 'text-gray-900' : 'text-gray-400' }}">
+                                    @if ($bahanId)
+                                        {{ \App\Models\Bahan::find($bahanId)?->nama_bahan ?? 'Bahan tidak ditemukan' }}
+                                    @else
+                                        -- Pilih bahan --
+                                    @endif
+                                </span>
+
+                                <svg class="h-4 w-4 text-gray-500 transition-transform"
+                                    :class="{ 'rotate-180': $wire.showBahanDropdown }"
+                                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd"
+                                        d="M5.22 7.22a.75.75 0 011.06 0L10 10.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.28a.75.75 0 010-1.06z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </button>
+
+                            {{-- Panel dropdown --}}
+                            @if ($showBahanDropdown)
+                                <div
+                                    class="absolute z-50 mt-2 w-full rounded-lg border border-gray-200 bg-white shadow-lg">
+
+                                    {{-- Pencarian --}}
+                                    <div class="border-b border-gray-100 p-2">
+                                        <input type="text" wire:model.live.debounce.300ms="searchBahan"
+                                            placeholder="Cari nama bahan..."
+                                            class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                            autofocus>
+                                    </div>
+
+                                    {{-- Daftar bahan --}}
+                                    <div class="max-h-60 overflow-y-auto overscroll-contain p-1">
+
+                                        @forelse ($this->bahans as $bahan)
+                                            <button type="button" wire:key="pilih-bahan-{{ $bahan->id }}"
+                                                wire:click="pilihBahan({{ $bahan->id }})"
+                                                class="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left text-sm hover:bg-indigo-50">
+
+                                                <span class="text-gray-700">
+                                                    {{ $bahan->nama_bahan }}
+                                                    <span class="text-gray-400">
+                                                        ({{ $bahan->satuan_dasar }})
+                                                    </span>
+                                                </span>
+
+                                                @if ((string) $bahanId === (string) $bahan->id)
+                                                    <span class="text-indigo-600">✓</span>
+                                                @endif
+                                            </button>
+                                        @empty
+                                            <p class="px-3 py-4 text-center text-sm text-gray-500">
+                                                Bahan tidak ditemukan.
+                                            </p>
+                                        @endforelse
+
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
 
                         @error('bahanId')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

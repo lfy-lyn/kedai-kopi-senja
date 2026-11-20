@@ -11,10 +11,6 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::livewire('/dashboard', 'pages::dashboard')
-        ->middleware('role:manager,kasir')
-        ->name('dashboard');
-
     Route::post('/logout', function (Request $request) {
         Auth::logout();
 
@@ -27,13 +23,6 @@ Route::middleware('auth')->group(function () {
     Route::livewire('/account/change-password', 'pages::account.change-password')
         ->middleware('role:manager,kasir')
         ->name('account.change-password');
-
-    Route::livewire(
-        '/kasir/reset-password-pelanggan',
-        'pages::kasir.reset-password'
-    )
-        ->middleware('role:kasir')
-        ->name('kasir.reset-password');
 
     Route::middleware('role:kasir')
         ->prefix('kasir')

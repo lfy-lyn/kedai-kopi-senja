@@ -5,42 +5,40 @@ use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
 
 new #[Layout('layouts::guest')] class extends Component {
-
-    public string $no_hp = '';
+    public string $name = '';
     public string $password = '';
 
     public function login()
     {
         $this->validate([
-            'no_hp' => 'required|string|max:15',
+            'name' => 'required|string|max:255',
             'password' => 'required|string',
         ]);
 
         if (
             !Auth::attempt([
-                'no_hp' => $this->no_hp,
+                'name' => $this->name,
                 'password' => $this->password,
             ])
         ) {
-            $this->addError('no_hp', 'Nomor HP atau password salah.');
+            $this->addError('name', 'Nama atau password salah.');
             return;
         }
 
-        // Hanya Manajer dan Kasir yang boleh login melalui web.
+        // Login web hanya untuk Manajer dan Kasir.
         if (!in_array(Auth::user()->role, ['manager', 'kasir'], true)) {
             Auth::logout();
 
             request()->session()->invalidate();
             request()->session()->regenerateToken();
 
-            $this->addError('no_hp', 'Akun ini tidak memiliki akses ke aplikasi web.');
+            $this->addError('name', 'Akun ini tidak memiliki akses ke aplikasi web.');
             return;
         }
 
-        // Mencegah session fixation setelah login.
         request()->session()->regenerate();
 
-        return $this->redirect(route('dashboard'));
+        return $this->redirect(Auth::user()->role === 'kasir' ? route('kasir-dashboard') : route('laporan'));
     }
 };
 ?>
@@ -61,12 +59,12 @@ new #[Layout('layouts::guest')] class extends Component {
                     </h1>
                     <form class="space-y-4 md:space-y-6" wire:submit="login">
                         <div>
-                            <label for="no_hp"
-                                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">No. HP</label>
-                            <input type="tel" id="no_hp" wire:model="no_hp"
+                            <label for="name"
+                                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Nama</label>
+                            <input type="text" id="name" wire:model="name"
                                 class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-amber-600 focus:border-amber-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                                placeholder="081234567890">
-                            @error('no_hp')
+                                placeholder="Masukkan Nama">
+                            @error('name')
                                 <small class="text-red-500">{{ $message }}</small>
                             @enderror
                         </div>
