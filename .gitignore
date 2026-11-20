@@ -25,3 +25,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+.vite/
+
+# Android generated files
+mobile/android/.gradle/
+mobile/android/**/build/
+mobile/android/local.properties
