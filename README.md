@@ -1,58 +1,166 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KEDAI KOPI SENJA
+Dokumentasi Aplikasi UKK RPL 2026/2027
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 1. Deskripsi
 
-## About Laravel
+Kedai Kopi Senja adalah aplikasi pengelolaan operasional kafe.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Aplikasi terdiri dari:
+- Web untuk Kasir dan Manajer.
+- Aplikasi Android untuk Pelanggan.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Teknologi:**
+- Backend: Laravel 13, PHP, MySQL.
+- Web: Livewire 4 dan Tailwind CSS 4.
+- Mobile: Ionic React dan Capacitor 8.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 2. Menjalankan Aplikasi
 
-## Learning Laravel
+### Backend Laravel
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+1. Masuk ke folder project.
+2. Install dependency:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+3. Salin `.env.example` menjadi `.env`.
+4. Sesuaikan konfigurasi database pada `.env`.
+5. Generate application key:
 
-## Contributing
+```bash
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+6. Siapkan database menggunakan langkah pada bagian **Data Awal dan Database**.
+7. Jalankan server:
 
-## Code of Conduct
+```bash
+php artisan serve --host=0.0.0.0 --port=8000
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Mobile
 
-## Security Vulnerabilities
+- Folder project: `mobile/`
+- APK final disimpan di folder `/apk`.
+- Alamat API diatur melalui `VITE_API_BASE_URL` pada `mobile/.env`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Untuk membuat ulang aplikasi:
 
-## License
+```bash
+cd mobile
+npm ci
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Hasil APK debug:
+
+```text
+mobile/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+**Catatan:** Alamat API pada APK harus menggunakan IP server yang dapat dijangkau HP, bukan `localhost`.
+
+## 3. Akun Pengujian
+
+Akun pengujian diisi menggunakan akun yang tersedia pada database final.
+
+**Kasir**
+- Username/nomor telepon:
+- Password:
+
+**Manajer**
+- Username:
+- Password:
+
+**Pelanggan (APK)**
+- Nomor telepon:
+- Password:
+
+## 4. Data Awal dan Database
+
+Database menggunakan MySQL.
+
+Migrasi berada di:
+
+```text
+database/migrations/
+```
+
+File CSV untuk data awal disimpan di:
+
+```text
+storage/app/imports/
+```
+
+### Urutan Setup Database
+
+Jalankan perintah dari folder utama project Laravel.
+
+**1. Migrasi database dan seeder bawaan**
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Perhatian: `migrate:fresh` menghapus seluruh tabel beserta datanya sebelum membuat ulang database. Gunakan hanya saat menyiapkan database baru atau ketika memang ingin mengulang dari awal.
+
+**2. Import data CSV**
+
+Jalankan secara berurutan:
+
+```bash
+php artisan app:import-kategori-csv
+php artisan app:import-bahan-csv
+php artisan app:import-menu-csv
+php artisan app:import-resep-csv
+```
+
+Urutan import dimulai dari kategori dan bahan, kemudian menu, lalu resep karena data resep bergantung pada data menu dan bahan.
+
+**3. Masukkan data demo**
+
+```bash
+php artisan db:seed --class=DemoSeeder
+```
+
+Jalankan `DemoSeeder` setelah proses import CSV selesai.
+
+## 5. Keputusan Implementasi
+
+- Aplikasi dibagi menjadi web untuk Kasir dan Manajer serta aplikasi Android untuk Pelanggan.
+- Aplikasi Android berkomunikasi dengan backend Laravel melalui REST API.
+- Alamat API pada aplikasi Android menggunakan konfigurasi `VITE_API_BASE_URL`.
+
+## 6. Fitur yang Belum Selesai / Keterbatasan
+
+Berdasarkan progres pengembangan saat ini, fitur opsional berikut belum selesai:
+
+- O1: Pilihan ukuran Regular/Large.
+- O2: Diskon happy hour.
+- O4: Laporan jam sibuk.
+- O5: Reset password melalui email.
+
+Status fitur wajib akan dicantumkan berdasarkan hasil pengujian akhir. Fitur yang belum diuji tidak diklaim telah terpenuhi.
+
+## 7. Referensi dan Bantuan
+
+Pengembangan dibantu AI untuk diskusi, penjelasan, debugging, dan bantuan penulisan kode.
+
+Kode dan hasil bantuan tetap diperiksa serta diuji pada project.
+
+Referensi teknis:
+- Dokumentasi Laravel.
+- Dokumentasi Livewire.
+- Dokumentasi Ionic.
+- Dokumentasi Capacitor.
+
+## 8. Self-Check
+
+Lembar self-check berisi 14 butir penerimaan sesuai kebutuhan UKK.
+
+Klaim dan langkah pengujian akan dilengkapi berdasarkan hasil pengujian yang benar-benar dilakukan.
