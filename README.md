@@ -70,16 +70,16 @@ mobile/android/app/build/outputs/apk/debug/app-debug.apk
 Akun pengujian diisi menggunakan akun yang tersedia pada database final.
 
 **Kasir**
-- Username/nomor telepon:
-- Password:
+- Username: kasir
+- Password: 123admin
 
 **Manajer**
-- Username:
-- Password:
+- Username: manager
+- Password: 123admin
 
 **Pelanggan (APK)**
-- Nomor telepon:
-- Password:
+- Nomor telepon: 081234567892
+- Password: password
 
 ## 4. Data Awal dan Database
 
@@ -161,6 +161,31 @@ Referensi teknis:
 
 ## 8. Self-Check
 
-Lembar self-check berisi 14 butir penerimaan sesuai kebutuhan UKK.
+### A. Butir Penerimaan Wajib
 
-Klaim dan langkah pengujian akan dilengkapi berdasarkan hasil pengujian yang benar-benar dilakukan.
+| No. | Butir Penerimaan | Klaim | Langkah Uji Singkat |
+|---|---|---|---|
+| 1 | Kelola bahan, menu, dan resep | Ya | Tambahkan dan ubah bahan, pastikan satuan dasar digunakan dan nama bahan tidak ganda. Kelola menu termasuk menonaktifkannya, lalu buat resep dengan beberapa bahan dan takaran. |
+| 2 | Pencatatan stok masuk dan batas minimum | Ya | Catat stok masuk, ubah batas minimum bahan melalui akun Manajer, lalu periksa daftar bahan menipis. |
+| 3 | Pesanan beberapa item dan pengurangan stok | Ya | Buat pesanan dengan beberapa menu dan jumlah porsi, periksa pengurangan stok berdasarkan resep. Uji juga menu tanpa resep dan menu nonaktif. |
+| 4 | Penolakan pesanan ketika stok tidak cukup | Ya | Buat pesanan yang membutuhkan bahan melebihi stok tersedia. Pastikan pesanan ditolak dan kebutuhan bahan gabungan dihitung dengan benar. |
+| 5 | Status menu Habis otomatis | Ya | Kurangi stok bahan hingga tidak cukup untuk membuat satu porsi, lalu periksa status menu. |
+| 6 | Status dan pembatalan pesanan | Ya | Uji perubahan status Baru → Diproses → Selesai, penolakan perubahan status yang melompati urutan, serta pembatalan oleh Kasir saat status Baru dan pengembalian stok. |
+| 7 | Struk dan perhitungan biaya | Ya | Buat pesanan dan periksa subtotal, service 5%, pajak 10% setelah service, serta total. Ubah harga menu dan periksa kembali struk transaksi lama. |
+| 8 | HPP dan margin menu | Ya | Periksa perhitungan HPP berdasarkan takaran resep dan harga bahan, kemudian cocokkan margin dengan harga jual dikurangi HPP. |
+| 9 | Laporan dan hak akses | Ya | Periksa laporan penjualan, bahan menipis, dan margin melalui akun Manajer. Uji pembatasan akses Manajer dan Kasir, termasuk akses melalui alamat halaman langsung. |
+| 10 | Import data awal CSV | Ya | Import data bahan, menu, dan resep. Periksa normalisasi satuan, pencocokan nama bahan yang salah ketik, pengabaian bahan tidak dikenal, serta batas minimum awal 0. |
+| 11 | Integrasi Supplier | Ya | Uji pengambilan harga bahan menggunakan API key. Uji kondisi layanan tidak tersedia dan pastikan sistem menggunakan harga terakhir beserta tanggal pembaruannya. |
+| 12 | Akun pelanggan melalui APK | Ya | Daftarkan pelanggan dengan nomor HP unik, uji validasi password minimal 8 karakter, login, ganti password, reset password oleh Kasir, pergantian password saat login berikutnya, dan logout. |
+| 13 | Pemesanan pelanggan melalui APK | Ya | Login sebagai pelanggan, pilih nomor meja, buat pesanan, dan periksa aturan stok serta pembatasan satu pesanan berstatus Baru. |
+| 14 | Pemantauan status dan struk pelanggan | Ya | Periksa status dan struk pesanan melalui akun pelanggan. Pastikan pelanggan tidak dapat membuka pesanan milik pelanggan lain. |
+
+### B. Fitur Opsional
+
+| Kode | Fitur Opsional | Dikerjakan |
+|---|---|---|
+| O1 | Ukuran Reguler dan Large untuk kategori Minuman | Tidak |
+| O2 | Promo happy hour | Tidak |
+| O3 | Penyesuaian stok karena bahan rusak atau opname dengan alasan wajib | Ya |
+| O4 | Laporan jam ramai berdasarkan jumlah pesanan per jam | Tidak |
+| O5 | Reset password pelanggan melalui email tiruan lokal | Tidak |
