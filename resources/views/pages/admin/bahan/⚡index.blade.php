@@ -2,13 +2,13 @@
 
 use App\Models\Bahan;
 use App\Services\SupplierService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Carbon\Carbon;
 
 new class extends Component {
     use WithPagination;
@@ -89,6 +89,7 @@ new class extends Component {
             'tggl_update_harga' => $validated['harga_bahan'] !== null
                 ? now()->toDateString()
                 : null,
+            'harga_disinkronkan_pada' => null,
             'stok' => 0,
         ]);
 
@@ -144,6 +145,11 @@ new class extends Component {
                     ? now()->toDateString()
                     : null)
                 : $bahan->tggl_update_harga,
+
+            // Harga manual bukan hasil sinkronisasi terbaru dari Supplier API.
+            'harga_disinkronkan_pada' => $hargaBerubah
+                ? null
+                : $bahan->harga_disinkronkan_pada,
         ]);
 
         $this->resetForm();
@@ -212,9 +218,13 @@ new class extends Component {
             $jumlahUpdate = 0;
             $jumlahDilewati = 0;
 
+            // Simpan waktu sinkronisasi aplikasi dalam UTC.
+            $waktuSinkronisasi = now('UTC');
+
             DB::transaction(function () use (
                 $dataHarga,
                 $tanggalUpdate,
+                $waktuSinkronisasi,
                 &$jumlahUpdate,
                 &$jumlahDilewati
             ) {
@@ -231,6 +241,7 @@ new class extends Component {
                     $bahan->update([
                         'harga_bahan' => $item['harga_per_satuan'],
                         'tggl_update_harga' => $tanggalUpdate,
+                        'harga_disinkronkan_pada' => $waktuSinkronisasi,
                     ]);
 
                     $jumlahUpdate++;
@@ -509,9 +520,30 @@ new class extends Component {
                             {{ $bahan->harga_bahan !== null ? 'Rp ' . number_format($bahan->harga_bahan, 0, ',', '.') : '-' }}
                         </td>
 
-                        <td class="whitespace-nowrap px-6 py-4 text-center">
+                        {{-- Tanggal Update dan Waktu Sinkronisasi --}}
+                        <td class="min-w-64 px-6 py-4">
                             @if ($bahan->harga_bahan !== null && $bahan->tggl_update_harga)
-                                {{ \Carbon\Carbon::parse($bahan->tggl_update_harga)->format('d/m/Y') }}
+                                <div class="space-y-1">
+
+                                    {{-- Tanggal dari Supplier API atau update manual --}}
+                                    <p class="font-medium text-gray-800">
+                                        {{ Carbon::parse($bahan->tggl_update_harga)->locale('id')->translatedFormat('l, d F Y') }}
+                                    </p>
+
+                                    {{-- Waktu aplikasi terakhir menyinkronkan harga dari Supplier --}}
+                                    @if ($bahan->harga_disinkronkan_pada)
+                                        <p class="text-xs text-gray-500">
+                                            Sinkronisasi API:
+                                            {{ Carbon::parse($bahan->harga_disinkronkan_pada)->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y \p\u\k\u\l H.i') }}
+                                            WIB
+                                        </p>
+                                    @else
+                                        <p class="text-xs text-gray-400">
+                                            Belum disinkronkan dari Supplier
+                                        </p>
+                                    @endif
+
+                                </div>
                             @else
                                 -
                             @endif
